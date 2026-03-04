@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KJV Bible Word Analysis</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.6);
+            --accent-ot: #3b82f6;
+            --accent-nt: #a855f7;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --hover-bg: rgba(255, 255, 255, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --primary: #3b82f6;
+
+            --color-elementary: #22c55e;
+            --color-middle: #facc15;
+            --color-high: #ef4444;
+            --color-excluded: #64748b;
+            --color-unclassified: #a855f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.15) 0, transparent 50%);
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1540px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        header {
+            padding: 20px 0;
+            margin-bottom: 10px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            margin: 0;
+            background: linear-gradient(135deg, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        /* Standards Card - Full Width */
+        .standards-container {
+            margin-bottom: 24px;
+        }
+
+        .standards-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .standards-card h3 {
+            margin: 0;
+            font-size: 0.813rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .standard-row {
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            line-height: 1.6;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .standard-row strong {
+            width: 140px;
+            display: inline-block;
+            color: var(--accent-ot);
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .standard-row span {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .standard-row-last {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .standard-items-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .standard-item {
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            line-height: 1.5;
+        }
+
+        .standard-label {
+            color: var(--accent-ot);
+            font-weight: 700;
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .section-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--accent-ot), var(--accent-nt));
+            opacity: 0.6;
+        }
+
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .overview-item {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .overview-label {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .filter-row {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 24px;
+            overflow-x: auto;
+            padding-bottom: 16px;
+            scrollbar-width: thin;
+        }
+
+        .filter-row::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .filter-row::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 4px;
+        }
+
+        .group-filters {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .toggle-btn {
+            width: 95px;
+            height: 32px;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .toggle-btn.active {
+            color: #fff;
+        }
+
+        .toggle-btn[data-grade="ELEMENTARY"].active {
+            background: var(--color-elementary);
+        }
+
+        .toggle-btn[data-grade="MIDDLE"].active {
+            background: var(--color-middle);
+        }
+
+        .toggle-btn[data-grade="HIGH"].active {
+            background: var(--color-high);
+        }
+
+        .toggle-btn[data-grade="EXCLUDED"].active {
+            background: var(--color-excluded);
+        }
+
+        .toggle-btn[data-grade="UNCLASSIFIED"].active {
+            background: var(--color-unclassified);
+        }
+
+        .book-filter {
+            flex-shrink: 0;
+        }
+
+        .book-filter select {
+            width: 480px;
+            flex-shrink: 0;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--glass-border);
+            padding: 8px 12px;
+            border-radius: 10px;
+            color: #fff;
+            outline: none;
+            font-size: 0.85rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            letter-spacing: 0.08em;
+        }
+
+        .stat-item p {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+        }
+
+
+        /* Stats Section */
+        .stats-container {
+            margin-bottom: 24px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--accent-ot), var(--accent-nt));
+            opacity: 0.6;
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            font-size: 0.813rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+        }
+
+        .stat-card p {
+            margin: 12px 0 0;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .search-area {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-grow: 1;
+        }
+
+        .search-input {
+            position: relative;
+            flex-grow: 1;
+            max-width: 400px;
+        }
+
+        .search-input input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .search-input input:focus {
+            border-color: var(--primary);
+        }
+
+        .page-size-selector select {
+            background: rgba(15, 23, 42, 0.8);
+            color: #fff;
+            border: 1px solid var(--glass-border);
+            padding: 8px 12px;
+            border-radius: 10px;
+            outline: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 24px;
+        }
+
+        .card-header h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 16px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.2s;
+        }
+
+        th:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        th::after {
+            content: '↕';
+            position: absolute;
+            right: 8px;
+            opacity: 0.2;
+            font-size: 0.6rem;
+        }
+
+        th.sort-asc::after {
+            content: '↑';
+            opacity: 1;
+            color: var(--primary);
+        }
+
+        th.sort-desc::after {
+            content: '↓';
+            opacity: 1;
+            color: var(--primary);
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .badge-elementary {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+        }
+
+        .badge-middle {
+            background: rgba(250, 204, 21, 0.15);
+            color: #fde047;
+        }
+
+        .badge-high {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }
+
+        .badge-excluded {
+            background: rgba(100, 116, 139, 0.15);
+            color: #94a3b8;
+        }
+
+        .badge-unclassified {
+            background: rgba(168, 85, 247, 0.15);
+            color: #c084fc;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            gap: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .pg-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        .pg-btn:hover:not(:disabled) {
+            color: #fff;
+            border-color: var(--accent-ot);
+        }
+
+        .pg-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .page-info {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin: 0 15px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--primary);
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+        }
+
+        .page-info {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            min-width: 120px;
+            text-align: center;
+        }
+
+
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: #1e293b;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .modal-content {
+            padding: 24px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            align-content: start;
+        }
+
+        .loc-box {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .loc-box:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+        }
+
+        .verse-text {
+            position: relative;
+            font-weight: 400;
+            font-size: 0.825rem;
+            color: #94a3b8;
+            margin-top: 12px;
+            text-align: left;
+            line-height: 1.6;
+            border-top: 1px solid var(--border-color);
+            padding-top: 10px;
+            cursor: default;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 0;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            border-radius: 6px;
+            padding: 5px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .highlight {
+            color: #fde047;
+            font-weight: 700;
+            background: rgba(253, 224, 71, 0.1);
+            padding: 0 2px;
+            border-radius: 3px;
+        }
+
+
+        footer {
+            margin-top: 24px;
+            padding: 24px 0;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .footer-meta {
+            opacity: 0.5;
+            font-weight: 500;
+        }
+
+        .copyright {
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>KJV Bible Word Analysis</h1>
+            </div>
+        </header>
+
+        <!-- 1. Overview -->
+        <div class="standards-container">
+            <div class="stat-card standards-card">
+                <h3>TEXT CONTEXT & STANDARDS</h3>
+
+                <div class="standard-row">
+                    <strong>Source</strong>
+                    <span>Project Gutenberg (eBook #10, Published 1989, Updated 2024)</span>
+                </div>
+                <div class="standard-row">
+                    <strong>Version</strong>
+                    <span>King James Version (KJV) - 1769 Oxford Standard Text</span>
+                </div>
+                <div class="standard-row">
+                    <strong>Language</strong>
+                    <span>English</span>
+                </div>
+                <div class="standard-row standard-row-last">
+                    <strong>Analysis Standard</strong>
+                    <span>2022 Revised National Curriculum (Ministry of Education, Republic of Korea)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Filters & Stats -->
+        <div class="section-card">
+            <div class="section-title">Filter & Synthesis</div>
+            <div class="filter-row" style="margin-bottom: 24px;">
+                <div class="group-filters">
+                    {% for g in groups %}
+                    <button class="toggle-btn active" data-grade="{{ g }}">{{ g }}</button>
+                    {% endfor %}
+                </div>
+                <div class="book-filter">
+                    <select id="bookSelect">
+                        <option value="all">All Books</option>
+                        <option value="ot">Old Testament (01-39)</option>
+                        <option value="nt">New Testament (40-66)</option>
+                        {% for k, v in book_map_items %}
+                        <option value="{{ k }}">{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-item">
+                    <h3>Word Count</h3>
+                    <p id="sCount">0</p>
+                </div>
+                <div class="stat-item">
+                    <h3>Total Frequency</h3>
+                    <p id="sFreq">0</p>
+                </div>
+                <div class="stat-item">
+                    <h3>Average Book Count</h3>
+                    <p id="sBookCount">0.0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Table -->
+        <div class="section-card">
+            <div class="card-header"
+                style="border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 20px;">
+                <h3>LEXICAL LEDGER</h3>
+                <div class="search-area">
+                    <div class="search-input">
+                        <input type="text" id="wSearch" placeholder="Search for a word..." autocomplete="off">
+                    </div>
+                    <label
+                        style="font-size: 0.75rem; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="exactMatch"> Exact Match
+                    </label>
+                </div>
+                <div class="page-size-selector">
+                    <select id="pageSizeSelect" onchange="changePageSize(this.value)">
+                        <option value="10" selected>10 per page</option>
+                        <option value="20">20 per page</option>
+                        <option value="50">50 per page</option>
+                        <option value="100">100 per page</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="wordTable">
+                    <thead>
+                        <tr>
+                            <th data-key="w">Word</th>
+                            <th data-key="l">Group</th>
+                            <th data-key="f">Total Frequency</th>
+                            <th data-key="bc">Book Count</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button class="pg-btn" id="ledgerFirst" onclick="goToPage(1)">FIRST</button>
+                <button class="pg-btn" id="ledgerPrev" onclick="changePage(-1)">PREV</button>
+                <div class="page-info" id="pInfo">PAGE 1 OF 1</div>
+                <button class="pg-btn" id="ledgerNext" onclick="changePage(1)">NEXT</button>
+                <button class="pg-btn" id="ledgerLast" onclick="goToPage(-1)">LAST</button>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-content">
+                <div class="copyright">
+                    © 2026 CHAEKS. All Rights Reserved.
+                </div>
+                <div class="footer-meta">
+                    Generated at {{ generated_at }}
+                </div>
+            </div>
+        </footer>
+
+
+    </div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="mTitle" style="font-family: 'Outfit'; color: var(--primary);">Word</h2>
+                <button onclick="closeModal()"
+                    style="background:none; border:none; color: #fff; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            <div id="mContent" class="modal-content"></div>
+        </div>
+    </div>
+
+    <script id="words-data" type="application/json">{{ words_json | safe }}</script>
+    <script id="book-map" type="application/json">{{ book_map_json | safe }}</script>
+    <script id="verses-data" type="application/json">{{ verse_text_map_json | safe }}</script>
+    <script id="groups-data" type="application/json">{{ groups_json | safe }}</script>
+
+    <script>
+        const DATA = JSON.parse(document.getElementById('words-data').textContent);
+        const BOOKS = JSON.parse(document.getElementById('book-map').textContent);
+        const VERSES = JSON.parse(document.getElementById('verses-data').textContent);
+        const INITIAL_GROUPS = JSON.parse(document.getElementById('groups-data').textContent);
+        const GRADE_ORDER = ["ELEMENTARY", "MIDDLE", "HIGH", "EXCLUDED", "UNCLASSIFIED"];
+
+        let state = {
+            filtered: [],
+            page: 1,
+            size: 10,
+            grades: new Set(INITIAL_GROUPS),
+            search: '',
+            exact: false,
+            book: 'all',
+            sortKey: 'f',
+            sortAsc: false
+        };
+
+        function init() {
+            document.querySelectorAll('.toggle-btn').forEach(b => {
+                b.onclick = () => {
+                    const g = b.dataset.grade;
+                    state.grades.has(g) ? state.grades.delete(g) : state.grades.add(g);
+                    b.classList.toggle('active');
+                    apply();
+                };
+            });
+
+            document.getElementById('wSearch').oninput = (e) => { state.search = e.target.value.toLowerCase().trim(); apply(); };
+            document.getElementById('exactMatch').onclick = (e) => { state.exact = e.target.checked; apply(); };
+            document.getElementById('bookSelect').onchange = (e) => { state.book = e.target.value; apply(); };
+
+            document.querySelectorAll('th').forEach(th => {
+                th.onclick = () => {
+                    const k = th.dataset.key;
+                    if (state.sortKey === k) state.sortAsc = !state.sortAsc;
+                    else { state.sortKey = k; state.sortAsc = (k === 'w' || k === 'l'); }
+                    apply();
+                };
+            });
+
+            apply();
+        }
+
+        function apply() {
+            state.filtered = DATA.filter(d => {
+                if (!state.grades.has(d.l)) return false;
+                // Handle book filtering: all, ot (01-39), nt (40-66), or specific book
+                if (state.book === 'ot') {
+                    if (!d.o.some(l => { const b = parseInt(l.split('-')[0]); return b >= 1 && b <= 39; })) return false;
+                } else if (state.book === 'nt') {
+                    if (!d.o.some(l => { const b = parseInt(l.split('-')[0]); return b >= 40 && b <= 66; })) return false;
+                } else if (state.book !== 'all' && !d.o.some(l => l.startsWith(state.book + '-'))) {
+                    return false;
+                }
+                if (state.search) {
+                    const w = d.w.toLowerCase();
+                    if (state.exact) return w === state.search;
+                    return w.includes(state.search);
+                }
+                return true;
+            });
+
+            // Sort Column markers
+            document.querySelectorAll('th').forEach(th => {
+                th.className = '';
+                if (th.dataset.key === state.sortKey) {
+                    th.classList.add(state.sortAsc ? 'sort-asc' : 'sort-desc');
+                }
+            });
+
+            state.filtered.sort((a, b) => {
+                let vA = a[state.sortKey];
+                let vB = b[state.sortKey];
+
+                if (state.sortKey === 'l') {
+                    vA = GRADE_ORDER.indexOf(vA);
+                    vB = GRADE_ORDER.indexOf(vB);
+                } else if (typeof vA === 'string') {
+                    vA = vA.toLowerCase();
+                    vB = vB.toLowerCase();
+                }
+
+                if (vA < vB) return state.sortAsc ? -1 : 1;
+                if (vA > vB) return state.sortAsc ? 1 : -1;
+                return 0;
+            });
+
+            const totalWords = state.filtered.length;
+            const totalFreq = state.filtered.reduce((a, b) => a + b.f, 0);
+            const avgBookCount = totalWords > 0 ? (state.filtered.reduce((a, b) => a + new Set(b.o.map(l => l.split('-')[0])).size, 0) / totalWords).toFixed(1) : 0;
+
+            document.getElementById('sCount').textContent = totalWords.toLocaleString();
+            document.getElementById('sFreq').textContent = totalFreq.toLocaleString();
+            document.getElementById('sBookCount').textContent = avgBookCount;
+
+            state.page = 1;
+            render();
+        }
+
+        function render() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            const totalPages = Math.ceil(state.filtered.length / state.size) || 1;
+            const items = state.filtered.slice((state.page - 1) * state.size, state.page * state.size);
+
+            items.forEach(d => {
+                const tr = document.createElement('tr');
+                tr.style.cursor = 'pointer';
+                tr.onclick = () => openModal(d);
+                tr.innerHTML = `
+                <td style="font-weight:700;">${d.w}</td>
+                <td><span class="badge badge-${d.l.toLowerCase()}">${d.l}</span></td>
+                <td style="font-weight:700; color:var(--primary);">${d.f.toLocaleString()}</td>
+                <td>${d.bc} books</td>
+            `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('pInfo').textContent = `PAGE ${state.page} OF ${totalPages}`;
+
+            const isFirst = state.page <= 1;
+            const isLast = state.page >= totalPages;
+
+            document.getElementById('ledgerFirst').disabled = isFirst;
+            document.getElementById('ledgerPrev').disabled = isFirst;
+            document.getElementById('ledgerNext').disabled = isLast;
+            document.getElementById('ledgerLast').disabled = isLast;
+        }
+
+        function changePage(d) {
+            const max = Math.ceil(state.filtered.length / state.size) || 1;
+            if (state.page + d >= 1 && state.page + d <= max) { state.page += d; render(); }
+        }
+        function goToPage(p) {
+            const max = Math.ceil(state.filtered.length / state.size) || 1;
+            state.page = p === -1 ? max : p;
+            render();
+        }
+        function changePageSize(s) {
+            state.size = parseInt(s);
+            state.page = 1;
+            render();
+        }
+
+        function openModal(d) {
+            document.getElementById('mTitle').textContent = d.w;
+            const grid = document.getElementById('mContent');
+            grid.innerHTML = '';
+            d.o.forEach((l, idx) => {
+                const p = l.split('-');
+                const vid = `v-${idx}`;
+                const div = document.createElement('div');
+                div.className = 'loc-box';
+                div.onclick = () => toggleVerse(div, vid);
+
+                const rawText = VERSES[l] || 'Verse text not found in source.';
+                const highlightedText = rawText.replace(new RegExp(`\\b(${d.w})\\b`, 'gi'), '<span class="highlight">$1</span>');
+
+                div.innerHTML = `
+                <div style="color: var(--text-main); font-family: 'Outfit'; opacity: 0.8;">${BOOKS[p[0]] || p[0]} ${parseInt(p[1])}:${parseInt(p[2])}</div>
+                <div class="verse-text" id="${vid}" style="display:none;" onclick="event.stopPropagation()">
+                    <button class="copy-btn" title="Copy Verse" onclick="copyVerse('${l}', this, event)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    </button>
+                    ${highlightedText}
+                </div>
+            `;
+                grid.appendChild(div);
+            });
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function toggleVerse(container, vid) {
+            const text = document.getElementById(vid);
+            const isHidden = text.style.display === 'none';
+
+            text.style.display = isHidden ? 'block' : 'none';
+            container.style.gridColumn = isHidden ? '1 / -1' : 'auto';
+            container.style.textAlign = isHidden ? 'left' : 'center';
+
+            if (isHidden) container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function copyVerse(key, btn, event) {
+            event.stopPropagation();
+            const text = VERSES[key];
+            if (!text) return;
+
+            navigator.clipboard.writeText(text).then(() => {
+                const original = btn.innerHTML;
+                btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color:#4ade80;"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                setTimeout(() => btn.innerHTML = original, 2000);
+            }).catch(err => {
+                console.error('Copy failed:', err);
+            });
+        }
+
+        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+        init();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KJV Bible - Sentence-Level Analysis Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.6);
+            --accent-ot: #3b82f6;
+            --accent-nt: #a855f7;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --hover-bg: rgba(255, 255, 255, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --primary: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.15) 0, transparent 50%);
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding: 24px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1540px;
+            margin: 0 auto;
+            flex-grow: 1;
+            width: 100%;
+        }
+
+        header {
+            padding: 20px 0;
+            margin-bottom: 10px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            margin: 0;
+            background: linear-gradient(135deg, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .gen-meta {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-align: right;
+        }
+
+        /* Standards Card - Full Width */
+        .standards-container {
+            margin-bottom: 24px;
+        }
+
+        .standards-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .standards-card h3 {
+            margin: 0;
+            font-size: 0.813rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .standard-row {
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            line-height: 1.6;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .standard-row strong {
+            width: 140px;
+            display: inline-block;
+            color: var(--accent-ot);
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .standard-row span {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .standard-row-last {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .standard-items-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .standard-item {
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            line-height: 1.5;
+        }
+
+        .standard-label {
+            color: var(--accent-ot);
+            font-weight: 700;
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        /* Stats Section */
+        .stats-container {
+            margin-bottom: 24px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--accent-ot), var(--accent-nt));
+            opacity: 0.6;
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            font-size: 0.813rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+        }
+
+        .stat-card p {
+            margin: 12px 0 0;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 32px;
+        }
+
+        .sidebar {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            height: fit-content;
+            max-height: 1200px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 20px;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 0.813rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-weight: 600;
+        }
+
+        .book-list {
+            overflow-y: auto;
+            padding: 12px;
+            flex-grow: 1;
+        }
+
+        .book-item {
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+            font-size: 0.938rem;
+        }
+
+        .book-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .book-item.active {
+            background: rgba(59, 130, 246, 0.12);
+            color: var(--primary);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            font-weight: 600;
+        }
+
+        .content-area {
+            display: flex;
+            flex-direction: column;
+            gap: 56px;
+            min-width: 0;
+        }
+
+        .data-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .card-header h3.table-title {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            font-size: 0.813rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-weight: 600;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .chart-scroll-wrapper {
+            overflow-x: auto;
+            width: 100%;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #sentenceTable,
+        #verseStatsTable {
+            min-width: 1000px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.875rem;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 16px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-size: 0.7rem;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+            vertical-align: middle;
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        /* Color Groups */
+        .level-ELEMENTARY {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.25);
+        }
+
+        .level-MIDDLE {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+        }
+
+        .level-MIDDLE_PLUS {
+            background: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+        }
+
+        .level-HIGH {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .level-HIGH_2 {
+            background: rgba(220, 38, 38, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+
+        .level-HIGH_3 {
+            background: rgba(185, 28, 28, 0.25);
+            color: #dc2626;
+            border: 1px solid rgba(185, 28, 28, 0.35);
+        }
+
+        .level-OVER_HIGH {
+            background: rgba(71, 85, 105, 0.2);
+            color: #94a3b8;
+            border: 1px solid rgba(71, 85, 105, 0.3);
+        }
+
+        .pagination-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 24px;
+            padding: 12px 0;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-info {
+            font-size: 0.813rem;
+            color: var(--text-secondary);
+            font-weight: 700;
+            min-width: 140px;
+            text-align: center;
+            letter-spacing: 0.05em;
+        }
+
+        .pg-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        .pg-btn:hover:not(:disabled) {
+            color: #fff;
+            border-color: var(--accent-ot);
+        }
+
+        .pg-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--primary);
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .page-size-selector select {
+            background: rgba(15, 23, 42, 0.8);
+            color: #fff;
+            border: 1px solid var(--glass-border);
+            padding: 6px 12px;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        footer {
+            margin-top: 24px;
+            padding: 24px 0;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .footer-meta {
+            opacity: 0.5;
+            font-weight: 500;
+        }
+
+        .empty-state {
+            padding: 140px 40px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        #dashboardContent {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+                max-height: 400px;
+                width: 100%;
+            }
+
+            .standard-items-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .standard-items-row {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.75rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>KJV Bible Sentence Analysis</h1>
+            </div>
+        </header>
+
+        <div class="standards-container">
+            <div class="stat-card standards-card">
+                <h3>TEXT CONTEXT & STANDARDS</h3>
+
+                <div class="standard-row">
+                    <strong>Source</strong>
+                    <span>Project Gutenberg (eBook #10, Published 1989, Updated 2024)</span>
+                </div>
+                <div class="standard-row">
+                    <strong>Version</strong>
+                    <span>King James Version (KJV) - 1769 Oxford Standard Text</span>
+                </div>
+                <div class="standard-row">
+                    <strong>Language</strong>
+                    <span>English</span>
+                </div>
+                <div class="standard-row standard-row-last">
+                    <strong>Analysis Standard</strong>
+                    <span>2022 Revised National Curriculum (Ministry of Education, Republic of Korea)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Area 2: LINGUISTIC SUMMARY -->
+        <div class="stats-container">
+            <div class="stat-card" style="height: auto;">
+                <h3 style="margin-bottom: 25px;">LINGUISTIC SUMMARY</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                    <div
+                        style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color);">
+                        <div
+                            style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 10px;">
+                            Canonical Books</div>
+                        <div style="font-size: 2rem; font-weight: 700;">{{total_stats.book_count}}</div>
+                    </div>
+                    <div
+                        style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color);">
+                        <div
+                            style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 10px;">
+                            Total Verses</div>
+                        <div style="font-size: 2rem; font-weight: 700;">{{total_stats.total_verses}}</div>
+                    </div>
+                    <div
+                        style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color);">
+                        <div
+                            style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 10px;">
+                            Analyzed Sentences</div>
+                        <div style="font-size: 2rem; font-weight: 700;">{{total_stats.total_sentences}}</div>
+                    </div>
+                    <div
+                        style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color);">
+                        <div
+                            style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 10px;">
+                            Word Corpus</div>
+                        <div style="font-size: 2rem; font-weight: 700;">{{total_stats.total_words}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-layout">
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2>Scroll Library</h2>
+                </div>
+                <div class="book-list" id="bookList"></div>
+            </aside>
+
+            <main class="content-area">
+                <div id="noBookSelected" class="empty-state data-card">
+                    <h3>Select a scroll from the sidebar to begin analysis</h3>
+                </div>
+
+                <div id="dashboardContent" style="display: none; display:contents;">
+                    <div class="data-card">
+                        <div class="card-header">
+                            <h3 id="currentBookTitle">Book Title</h3>
+                            <div id="bookMeta" style="font-size: 0.875rem; color: var(--text-muted); font-weight: 500;">
+                            </div>
+                        </div>
+                        <div class="chart-scroll-wrapper">
+                            <div class="charts-grid" style="min-width: 1000px;">
+                                <div class="chart-container" style="height: 350px;"><canvas
+                                        id="wordLevelChart"></canvas>
+                                </div>
+                                <div class="chart-container" style="height: 350px;"><canvas
+                                        id="grammarLevelChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ledger Table Card -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <h3 class="table-title">Linguistic Ledger</h3>
+                            <div class="header-controls">
+                                <div class="page-size-selector">
+                                    <select onchange="changePageSize('ledger', this.value)">
+                                        <option value="10" selected>10 per page</option>
+                                        <option value="20">20 per page</option>
+                                        <option value="50">50 per page</option>
+                                        <option value="100">100 per page</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <table id="sentenceTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 100px;">Reference</th>
+                                        <th>Scripture Content</th>
+                                        <th style="width: 80px;">WORDS</th>
+                                        <th style="width: 170px;">Vocabulary Level</th>
+                                        <th style="width: 170px;">Syntactic Level</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                        <div class="pagination-area">
+                            <div class="pagination-controls">
+                                <button class="pg-btn" id="ledgerFirst" onclick="goToPage('ledger', 1)">FIRST</button>
+                                <button class="pg-btn" id="ledgerPrev" onclick="changePage('ledger', -1)">PREV</button>
+                                <div class="page-info" id="ledgerPageInfo">PAGE 1 OF 1</div>
+                                <button class="pg-btn" id="ledgerNext" onclick="changePage('ledger', 1)">NEXT</button>
+                                <button class="pg-btn" id="ledgerLast" onclick="goToPage('ledger', -1)">LAST</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Verse Metrics Table Card -->
+                    <div class="data-card">
+                        <div class="card-header">
+                            <h3 class="table-title">Representative Verse Metrics</h3>
+                            <div class="header-controls">
+                                <div class="page-size-selector">
+                                    <select onchange="changePageSize('verse', this.value)">
+                                        <option value="10" selected>10 per page</option>
+                                        <option value="20">20 per page</option>
+                                        <option value="50">50 per page</option>
+                                        <option value="100">100 per page</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table id="verseStatsTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 120px;">Verse Reference</th>
+                                        <th style="width: 80px;">WORDS</th>
+                                        <th style="width: 170px;">Vocabulary Level</th>
+                                        <th style="width: 170px;">Syntactic Level</th>
+                                        <th>Average Word Elementary</th>
+                                        <th>Average Grammar Elementary</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                        <div class="pagination-area">
+                            <div class="pagination-controls">
+                                <button class="pg-btn" id="verseFirst" onclick="goToPage('verse', 1)">FIRST</button>
+                                <button class="pg-btn" id="versePrev" onclick="changePage('verse', -1)">PREV</button>
+                                <div class="page-info" id="versePageInfo">PAGE 1 OF 1</div>
+                                <button class="pg-btn" id="verseNext" onclick="changePage('verse', 1)">NEXT</button>
+                                <button class="pg-btn" id="verseLast" onclick="goToPage('verse', -1)">LAST</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="copyright">
+                © 2026 CHAEKS. All Rights Reserved.
+            </div>
+            <div class="footer-meta">
+                Generated at {{ generation_date }}
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const bookList = {{ books_json }};
+        const allSentences = {{ sentences_data_json }};
+        const allVerseStats = {{ verses_stats_json }};
+
+        const levelOrder = ['ELEMENTARY', 'MIDDLE', 'MIDDLE_PLUS', 'HIGH', 'HIGH_2', 'HIGH_3', 'OVER_HIGH'];
+        const levelColors = {
+            'ELEMENTARY': '#4ade80',
+            'MIDDLE': '#60a5fa',
+            'MIDDLE_PLUS': '#3b82f6',
+            'HIGH': '#f87171',
+            'HIGH_2': '#ef4444',
+            'HIGH_3': '#dc2626',
+            'OVER_HIGH': '#94a3b8'
+        };
+
+        let state = {
+            currentBookId: null,
+            ledger: { page: 1, size: 10, total: 1 },
+            verse: { page: 1, size: 10, total: 1 }
+        };
+
+        let wordChart = null;
+        let grammarChart = null;
+
+        function init() {
+            const listEl = document.getElementById('bookList');
+            bookList.forEach(book => {
+                const div = document.createElement('div');
+                div.className = 'book-item';
+                div.innerHTML = `<span>${book.name}</span><span class="book-id">${book.id}</span>`;
+                div.onclick = () => selectBook(book.id, div);
+                listEl.appendChild(div);
+            });
+        }
+
+        function selectBook(bookId, el) {
+            document.querySelectorAll('.book-item').forEach(x => x.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('noBookSelected').style.display = 'none';
+            document.getElementById('dashboardContent').style.display = 'flex';
+
+            state.currentBookId = bookId;
+            const book = bookList.find(b => b.id === bookId);
+            document.getElementById('currentBookTitle').textContent = book.name;
+            document.getElementById('bookMeta').textContent = `${book.testament} • ${book.chapter_count} Chapters • ${book.verse_count} Verses`;
+
+            state.ledger.page = 1;
+            state.verse.page = 1;
+
+            renderCharts();
+            renderTable('ledger');
+            renderTable('verse');
+        }
+
+        function renderCharts() {
+            const sentences = allSentences[state.currentBookId] || [];
+            const wordLvlMap = {};
+            const grammarLvlMap = {};
+
+            sentences.forEach(s => {
+                const wLvl = s.word_sentence_level === 'ABOVE_HIGH_SCHOOL' ? 'OVER_HIGH' : s.word_sentence_level;
+                const gLvl = s.grammar_sentence_level === 'ABOVE_HIGH_SCHOOL' ? 'OVER_HIGH' : s.grammar_sentence_level;
+
+                if (wLvl) wordLvlMap[wLvl] = (wordLvlMap[wLvl] || 0) + 1;
+                if (gLvl) grammarLvlMap[gLvl] = (grammarLvlMap[gLvl] || 0) + 1;
+            });
+
+            const sortedWordLabels = levelOrder.filter(l => wordLvlMap[l]);
+            const sortedGrammarLabels = levelOrder.filter(l => grammarLvlMap[l]);
+
+            if (wordChart) wordChart.destroy();
+            if (grammarChart) grammarChart.destroy();
+
+            const chartOptions = {
+                responsive: true, maintainAspectRatio: false, cutout: '72%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, color: '#94a3b8', font: { size: 10, weight: '500' } } },
+                    title: { display: true, color: '#fff', font: { size: 11, weight: '700', letterSpacing: '0.1em' } }
+                }
+            };
+
+            wordChart = new Chart(document.getElementById('wordLevelChart').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: sortedWordLabels,
+                    datasets: [{
+                        data: sortedWordLabels.map(l => wordLvlMap[l]),
+                        backgroundColor: sortedWordLabels.map(l => levelColors[l]),
+                        borderWidth: 0
+                    }]
+                },
+                options: { ...chartOptions, plugins: { ...chartOptions.plugins, title: { ...chartOptions.plugins.title, text: 'VOCABULARY COMPLEXITY' } } }
+            });
+
+            grammarChart = new Chart(document.getElementById('grammarLevelChart').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: sortedGrammarLabels,
+                    datasets: [{
+                        data: sortedGrammarLabels.map(l => grammarLvlMap[l]),
+                        backgroundColor: sortedGrammarLabels.map(l => levelColors[l]),
+                        borderWidth: 0
+                    }]
+                },
+                options: { ...chartOptions, plugins: { ...chartOptions.plugins, title: { ...chartOptions.plugins.title, text: 'SYNTACTIC COMPLEXITY' } } }
+            });
+        }
+
+        function renderTable(type) {
+            const data = type === 'ledger' ? (allSentences[state.currentBookId] || []) : (allVerseStats[state.currentBookId] || []);
+            const s = state[type];
+            s.total = Math.ceil(data.length / s.size);
+            const pageData = data.slice((s.page - 1) * s.size, s.page * s.size);
+
+            const tbody = document.getElementById(type === 'ledger' ? 'sentenceTable' : 'verseStatsTable').querySelector('tbody');
+            tbody.innerHTML = '';
+
+            pageData.forEach(item => {
+                const chapterNum = parseInt(item.isbn.substring(10, 13));
+                const row = document.createElement('tr');
+                if (type === 'ledger') {
+                    const wLvl = item.word_sentence_level === 'ABOVE_HIGH_SCHOOL' ? 'OVER_HIGH' : item.word_sentence_level;
+                    const gLvl = item.grammar_sentence_level === 'ABOVE_HIGH_SCHOOL' ? 'OVER_HIGH' : item.grammar_sentence_level;
+                    row.innerHTML = `
+                    <td style="font-weight: 700; color: #fff;">${chapterNum}:${item.verse_number}</td>
+                    <td>${item.text}</td>
+                    <td style="font-weight: 700; color: #60a5fa;">${item.total_words}</td>
+                    <td><span class="level-badge level-${wLvl}">${wLvl}</span></td>
+                    <td><span class="level-badge level-${gLvl}">${gLvl}</span></td>
+                `;
+                } else {
+                    const wLvl = item.verse_mode_word_level === 'ABOVE_HIGH_SCHOOL' ? 'OVER_HIGH' : item.verse_mode_word_level;
+                    const gLvl = item.verse_mode_grammar_level === 'ABOVE_HIGH_SCHOOL' ? 'OVER_HIGH' : item.verse_mode_grammar_level;
+                    row.innerHTML = `
+                    <td style="font-weight: 700; color: #fff;">${chapterNum}:${item.verse_number}</td>
+                    <td style="font-weight: 700; color: #60a5fa;">${item.verse_total_words}</td>
+                    <td><span class="level-badge level-${wLvl}">${wLvl}</span></td>
+                    <td><span class="level-badge level-${gLvl}">${gLvl}</span></td>
+                    <td>${(item.verse_average_word_elementary_ratio * 100).toFixed(1)}%</td>
+                    <td>${(item.verse_average_grammar_elementary_ratio * 100).toFixed(1)}%</td>
+                `;
+                }
+                tbody.appendChild(row);
+            });
+
+            document.getElementById(type + 'PageInfo').textContent = `PAGE ${s.page} OF ${s.total}`;
+            updatePager(type);
+        }
+
+        function changePage(type, delta) {
+            const newPage = state[type].page + delta;
+            if (newPage >= 1 && newPage <= state[type].total) {
+                state[type].page = newPage;
+                renderTable(type);
+            }
+        }
+
+        function goToPage(type, page) {
+            if (page === -1) state[type].page = state[type].total;
+            else state[type].page = page;
+            renderTable(type);
+        }
+
+        function changePageSize(type, size) {
+            state[type].size = parseInt(size);
+            state[type].page = 1;
+            renderTable(type);
+        }
+
+        function updatePager(type) {
+            const s = state[type];
+            const prefix = type === 'ledger' ? 'ledger' : 'verse';
+
+            const firstBtn = document.getElementById(prefix + 'First');
+            const prevBtn = document.getElementById(prefix + 'Prev');
+            const nextBtn = document.getElementById(prefix + 'Next');
+            const lastBtn = document.getElementById(prefix + 'Last');
+
+            if (!firstBtn) return;
+
+            const isFirst = s.page <= 1;
+            const isLast = s.page >= s.total;
+
+            firstBtn.disabled = isFirst;
+            prevBtn.disabled = isFirst;
+            nextBtn.disabled = isLast;
+            lastBtn.disabled = isLast;
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
